@@ -56,6 +56,18 @@ input#search{width:100%;background:var(--panel2);color:var(--txt);border:1px sol
 .hint{color:var(--mut);font-size:13px}
 footer{color:var(--mut);font-size:12px;text-align:center;padding:24px 16px}
 kbd{background:var(--panel2);border:1px solid var(--brd);border-radius:4px;padding:1px 6px;font-size:12px}
+.modal{position:fixed;inset:0;background:rgba(4,8,16,.7);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal[hidden]{display:none}
+.modal-panel{background:var(--panel);border:1px solid var(--brd);border-radius:14px;max-width:760px;width:100%;max-height:86vh;display:flex;flex-direction:column;padding:16px 16px 6px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.modal-head strong{font-size:16px}
+#catSearch{width:100%;background:var(--panel2);color:var(--txt);border:1px solid var(--brd);border-radius:8px;padding:10px 12px;font-size:14px;margin-bottom:10px}
+.cat-list{overflow:auto;margin:-2px -4px 0}
+.cat-item{padding:9px 12px;border-radius:8px}
+.cat-item:nth-child(odd){background:var(--panel2)}
+.cat-item .cwe{color:var(--acc);font-weight:700;margin-right:8px;font-variant-numeric:tabular-nums}
+.cat-item .al{color:var(--mut);font-size:12px;display:block;margin-top:2px}
+.modal-foot{color:var(--mut);font-size:12px;text-align:center;padding:10px 0 4px}
 </style>
 </head>
 <body>
@@ -77,6 +89,7 @@ kbd{background:var(--panel2);border:1px solid var(--brd);border-radius:4px;paddi
 <option value="cpp">Solo C/C++</option>
 <option value="java">Solo Java</option>
 </select>
+<button class="sec" id="catBtn">📖 Catálogo</button>
 <button class="sec" id="reset">Reiniciar progreso</button>
 </div>
 <div class="progress"><i id="pbar"></i></div>
@@ -106,6 +119,18 @@ kbd{background:var(--panel2);border:1px solid var(--brd);border-radius:4px;paddi
 </div>
 </main>
 <footer>Herramienta de práctica · funciona sin conexión · el progreso se guarda solo en tu navegador.</footer>
+
+<div id="modal" class="modal" hidden>
+<div class="modal-panel">
+<div class="modal-head">
+<strong id="catTitle">Catálogo de vulnerabilidades</strong>
+<button class="sec" id="catClose">Cerrar ✕</button>
+</div>
+<input id="catSearch" type="text" placeholder="Filtrar por nombre o CWE…" autocomplete="off" spellcheck="false">
+<div id="catList" class="cat-list"></div>
+<div class="modal-foot">Estas son las respuestas posibles. Búscalas por nombre, CWE o palabra clave.</div>
+</div>
+</div>
 
 <script src="data.js"></script>
 <script>
@@ -155,11 +180,12 @@ updateStats();
 
 function render(){
 el("lang").style.display="";
-el("lang").textContent=current.lang==="cpp"?"C/C++":"Java";
+el("lang").textContent=current.lang==="cpp"?"C/C++":current.lang==="java"?"Java":current.lang.toUpperCase();
 el("lang").className="lang "+current.lang;
 var s=st(current.id);
 var estado=s.status==="acertada"?"acertada":(s.status==="fallada"?"fallada":"nueva");
-el("exid").textContent="Ejercicio "+current.id+" · intentos: "+(s.correct+s.wrong)+" · "+estado;
+var etiqueta=current.source?current.source:"Ejercicio "+current.id;
+el("exid").textContent=etiqueta+" · intentos: "+(s.correct+s.wrong)+" · "+estado;
 el("code").textContent=current.code;
 updateStats();
 }
@@ -227,6 +253,25 @@ if(e.key!=="Enter")return;
 if(!el("check").disabled)check();
 else if(el("next").style.display!=="none")pickNext();
 });
+
+function renderCat(q){
+var nq=norm(q||"");
+var list=VULNS.filter(function(v){
+var hay=norm(v.name+" "+v.cwe+" "+(v.aliases||[]).join(" "));
+return nq.split(/\s+/).every(function(t){return hay.indexOf(t)>=0;});
+});
+el("catTitle").textContent="Catálogo de vulnerabilidades ("+list.length+")";
+el("catList").innerHTML=list.length?list.map(function(v){
+return "<div class='cat-item'><span class='cwe'>"+v.cwe+"</span>"+v.name+"<span class='al'>"+(v.aliases||[]).join(" · ")+"</span></div>";
+}).join(""):"<div class='cat-item'>Sin coincidencias</div>";
+}
+function openCat(){renderCat("");el("catSearch").value="";el("modal").hidden=false;el("catSearch").focus();}
+function closeCat(){el("modal").hidden=true;}
+el("catBtn").onclick=openCat;
+el("catClose").onclick=closeCat;
+el("modal").addEventListener("click",function(e){if(e.target===el("modal"))closeCat();});
+el("catSearch").addEventListener("input",function(e){renderCat(e.target.value);});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!el("modal").hidden)closeCat();});
 
 if(!EX.length)el("code").textContent="No se han podido cargar los ejercicios (falta data.js).";
 else pickNext();

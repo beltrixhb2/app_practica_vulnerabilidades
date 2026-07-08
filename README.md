@@ -11,12 +11,12 @@ Es totalmente **estática** (HTML + JavaScript): no necesita servidor ni conexi�
 3. Busca la vulnerabilidad por nombre o CWE (por ejemplo `buffer`, `SQL`, `CWE-89`, `format string`) y selecciónala.
 4. Pulsa **Comprobar**. Si aciertas, avanzas; si fallas, puedes reintentar o **Saltar**.
 
-**Modos:** nuevas y falladas, solo falladas, no acertadas aún, todas (aleatorio). También se puede filtrar por lenguaje.
+**Modos:** nuevas y falladas, solo falladas, no acertadas aún, todas (aleatorio). También se puede filtrar por lenguaje. El botón **📖 Catálogo** abre un modal con todas las vulnerabilidades posibles (buscable por nombre o CWE).
 
 ## Contenido
 
-- **123 ejercicios** (56 en C/C++, 67 en Java).
-- **39 tipos** de vulnerabilidad (desbordamientos de búfer y de entero, format string, use-after-free, condiciones de carrera, inyección SQL / de comandos / de código, XSS, path traversal, XXE, deserialización insegura, SSRF, CSRF, IDOR, redirección abierta, criptografía débil, aleatoriedad predecible, credenciales embebidas, manejo inseguro de errores, y más).
+- **143 ejercicios** (65 en C/C++, 77 en Java, 1 en PHP), incluidos los **20 ejercicios de código del material de estudio** (transcritos fielmente, marcados con su fuente).
+- **44 tipos** de vulnerabilidad en el catálogo (desbordamientos de búfer y de entero, format string, use-after-free, condiciones de carrera, inyección SQL / de comandos / de código / LDAP / XPath, XSS, path traversal, XXE, deserialización insegura, SSRF, CSRF, IDOR, redirección abierta, criptografía débil, aleatoriedad predecible, credenciales embebidas, manejo inseguro de errores, confianza indebida en DNS, y más).
 
 ## Estructura
 

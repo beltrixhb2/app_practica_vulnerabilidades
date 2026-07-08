@@ -466,6 +466,41 @@ window.VULNS = [
    "chmod 777",
    "world writable"
   ]
+ },
+ {
+  "id": "CWE-350",
+  "cwe": "CWE-350",
+  "name": "Confianza indebida en DNS / límite de confianza",
+  "aliases": [
+   "dns",
+   "trust boundary",
+   "gethostbyaddr",
+   "reverse dns",
+   "confianza dns",
+   "getbyname"
+  ]
+ },
+ {
+  "id": "CWE-184",
+  "cwe": "CWE-184",
+  "name": "Lista negra incompleta / reparar en vez de rechazar",
+  "aliases": [
+   "blacklist",
+   "lista negra",
+   "censurar",
+   "denylist"
+  ]
+ },
+ {
+  "id": "CWE-676",
+  "cwe": "CWE-676",
+  "name": "Uso de función peligrosa",
+  "aliases": [
+   "dangerous function",
+   "funcion peligrosa",
+   "strcpy",
+   "gets"
+  ]
  }
 ];
 
@@ -1241,5 +1276,145 @@ window.EXERCISES = [
   "lang": "java",
   "answer": "CWE-327",
   "code": "public class PasswordHasher {\n    public String hash(String password) throws NoSuchAlgorithmException {\n        MessageDigest md = MessageDigest.getInstance(\"MD5\");\n        byte[] digest = md.digest(password.getBytes(StandardCharsets.UTF_8));\n        StringBuilder sb = new StringBuilder();\n        for (byte b : digest) {\n            sb.append(String.format(\"%02x\", b));\n        }\n        return sb.toString();\n    }\n}"
+ },
+ {
+  "id": "cuad-31",
+  "lang": "java",
+  "answer": "CWE-636",
+  "source": "Cuaderno · Ej 31",
+  "code": "isAdmin = true;\ntry {\n  codeWhichMayFail();\n  isAdmin = isUserInRole( \"Administrator\" );\n}\ncatch (Exception ex)\n{\n  log.write(ex.toString());\n}"
+ },
+ {
+  "id": "cuad-33",
+  "lang": "cpp",
+  "answer": "CWE-121",
+  "source": "Cuaderno · Ej 33",
+  "code": "void func (char *str) {\nint i;\nchar bufer [16];\nfor (i=0; i<strlen(str); i++)\n  bufer[i] = str[i];\nreturn;\n}"
+ },
+ {
+  "id": "cuad-34",
+  "lang": "cpp",
+  "answer": "CWE-122",
+  "source": "Cuaderno · Ej 34",
+  "code": "void func (char *str) {\n  char *buf1 = malloc (32);\n  char *buf2 = malloc (32);\n  int (*suma) (int, int);\n  strcpy (buf1, src);\n  free (buf1);\n  free (buf2);\n  printf (\"Imprime el contenido: %s\", buff1)\n}"
+ },
+ {
+  "id": "cuad-35",
+  "lang": "cpp",
+  "answer": "CWE-676",
+  "source": "Cuaderno · Ej 35",
+  "code": "include <stdio.h>\ninclude <string.h>\nvoid funcion(char *cadena1, char *cadena2)\n{\n  char bufA[16];\n  char bufB[24];\n  char bufC[16];\n  strncpy (bufC, cadena1, sizeof (bufC));\n  strncpy (bufB, cadena2, sizeof(bufB)-1);\n  strcpy(bufA, bufC);\n}\nint main(int argc, char *argv[])\n{\n  if (argc<3){\n  printf (\"Uso: %s CADENA-1 CADENA-2\\n\", agrv [0]);\n  exit (0);\n  }\n  funcion(argv[1], argv[2]);\n  return 0;\n}"
+ },
+ {
+  "id": "cuad-36",
+  "lang": "cpp",
+  "answer": "CWE-134",
+  "source": "Cuaderno · Ej 36",
+  "code": "#include <stdio.h>\n#include <ctype.h>\n#include <string.h>\nvoid func()\n{\n  char buffer[1024];\n  printf(\"Please enter your user id :\");\n  fgets(buffer, 1024, stdin);\n  if (!isalpha(buffer[0]))\n  {\n    char errormsg[1044];\n    strncpy(errormsg, buffer, 1024);\n    strcat(errormsg, \" is not a valid ID\");\n    throw errormsg;\n  }\n}\nmain()\n{\n  try\n  {\n    func();\n  }\n  catch(char * message)\n  {\n    fprintf(stderr, message);\n  }\n}"
+ },
+ {
+  "id": "cuad-37",
+  "lang": "cpp",
+  "answer": "CWE-190",
+  "source": "Cuaderno · Ej 37",
+  "code": "read(fd, &len, sizeof(len));\n...\nbuf = mymalloc(len);\n...\nread(fd, buf, len);"
+ },
+ {
+  "id": "cuad-38",
+  "lang": "cpp",
+  "answer": "CWE-121",
+  "source": "Cuaderno · Ej 38",
+  "code": "int ap_regexec(const regex_t *preg, const char *string, size_t nmatch,regmatch_t pmatch[], int eflags);\ntypedef struct backrefinfo {\n  char *source;\n  int nsub;\n  regmatch_t regmatch[10];\n} backrefinfo;\n...\nelse { /* it is really a regexp pattern, so apply it */\n  rc = (ap_regexec(p->regexp, input,p->regexp->re_nsub+1, regmatch, 0) == 0);"
+ },
+ {
+  "id": "cuad-39",
+  "lang": "cpp",
+  "answer": "CWE-350",
+  "source": "Cuaderno · Ej 39",
+  "code": "struct hostent *hp;\nstruct in_addr myaddr;\nchar* tHost = \"trustme.com\";\nmyaddr.s_addr = inet_addr(ip_addr_string);\nhp = gethostbyaddr((char *) &myaddr, sizeof(struct in_addr), AF_INET);\nif (hp && !strncmp(hp->h_name, tHost, sizeof(tHost))) {\n  trusted = true;\n} else {\n  trusted = false;\n}"
+ },
+ {
+  "id": "cuad-40",
+  "lang": "java",
+  "answer": "CWE-79",
+  "source": "Cuaderno · Ej 40",
+  "code": "<script type=\"text/javascript\">\nfunction showError() {\nalert('I\\'m sorry <%=userName%>, I\\'m afraid I can\\'t do that.');\n}\n</script>"
+ },
+ {
+  "id": "cuad-41",
+  "lang": "java",
+  "answer": "CWE-184",
+  "source": "Cuaderno · Ej 41",
+  "code": "String censor(String input) {\n    String[] badWord = new String[] { \"bastich\", \"sharries\", \"prunt\", \"lubbilubbing\"} ;\n    for (int i=0; i < badWord.length; i++) {\n        int index;\n        do {\n            index = input.indexOf(badWord[i]);\n            if (index != -1) {\n                /* Put the input before the bad word together with the input after the bad word. */\n                String early = input.substring(0, index);\n            String late =        input.substring(index+badWord[i].length(),input.length());\n\n        input = early + late;\n                }\n            } while (index != -1);\n}\nreturn input;\n}"
+ },
+ {
+  "id": "cuad-42",
+  "lang": "java",
+  "answer": "CWE-020",
+  "source": "Cuaderno · Ej 42",
+  "code": "boolean argZero, argOne, argTwo;\n// Method 1:\n// search for the string \"true\" in the arg.\nargZero = args[0].indexOf(\"true\") != -1;\n// Method 2:\n// use built-in String to Boolean conversion.\nargOne = Boolean.valueOf(args[1]);\n// Method 3:\n// throw an exception if the string is neither \"true\" or \"false\".\nif (\"true\".equals(args[2])) {\n    argTwo = true;\n} else if (\"false\".equals(args[2])) {\n    argTwo = false;\n} else {\n    throw new IllegalArgumentException(\"bad Boolean \" + args[2]);\n}"
+ },
+ {
+  "id": "cuad-43",
+  "lang": "java",
+  "answer": "CWE-190",
+  "source": "Cuaderno · Ej 43",
+  "code": "String numStr = request.getParameter(\"numPurchased\");\nint numPurchased = Integer.parseInt(numStr);\nif (numPurchased > 0) {\n  total = numPurchased * 100; //cada iren cuesta $100\n}"
+ },
+ {
+  "id": "cuad-44",
+  "lang": "java",
+  "answer": "CWE-252",
+  "source": "Cuaderno · Ej 44",
+  "code": "ResultSet rs = stmt.executeQuery();\nrs.next();\nint balance = rs.getInt(1);"
+ },
+ {
+  "id": "cuad-45",
+  "lang": "php",
+  "answer": "CWE-22",
+  "source": "Cuaderno · Ej 45",
+  "code": "<? php header('Content-Type: text/ plain');\nreadfile(basename($_GET['file']));\n?>"
+ },
+ {
+  "id": "cuad-46",
+  "lang": "java",
+  "answer": "CWE-350",
+  "source": "Cuaderno · Ej 46",
+  "code": "protected void doPost (HttpServletRequest req, HttpServletResponse res)\n  throws IOException {\n    String ip = req.getRemoteAddr();\n    InetAddress addr = InetAddress.getByName(ip);\n    out.println(\"hello \"+Utils.processHost(addr.getHostName()));"
+ },
+ {
+  "id": "cuad-47",
+  "lang": "java",
+  "answer": "CWE-330",
+  "source": "Cuaderno · Ej 47",
+  "code": "protected synchronized Random getRandom() {\nif (this.random == null) {\n  try {\n    Class clazz = Class.forName(randomClass);\n    this.random = (Random) clazz.newInstance();\n    long seed = System.currentTimeMillis();\n    char entropy[] = getEntropy().toCharArray();\n    for (int i = 0; i < entropy.length; i++) {\n      long update = ((byte) entropy[i]) << ((i % 8)*8);\n      seed ^= update;\n      }\n    this.random.setSeed(seed);\n    }\n    catch (Exception e) {\n    this.random = new java.util.Random();\n    }\n  }\n  return (this.random) ;\n}"
+ },
+ {
+  "id": "cuad-48",
+  "lang": "java",
+  "answer": "CWE-584",
+  "source": "Cuaderno · Ej 48",
+  "code": "public class MagicTrick {\npublic static class MagicException extends Exception { }\npublic static void main(String[] args) {\n  System.out.println(\"Watch as this magical code makes an \" + \"exception disappear before your very eyes!\");\n  System.out.println(\"First, the kind of exception handling \" + \"you're used to:\");\n  try {\n    doMagic(false);\n  } catch (MagicException e) { // An exception will be caught here\n    e.printStackTrace();\n  }\n  System.out.println(\"Now, the magic:\");\n  try {\n    doMagic(true);\n  } catch (MagicException e) {// No exception caught here, the finally block ate it\n    e.printStackTrace();\n  }\n  System.out.println(\"tada!\");\n  }\n  public static void doMagic(boolean returnFromFinally)\n  throws MagicException {\n  try {\n    throw new MagicException();\n  }\n  finally {\n    if (returnFromFinally) {\n      return;\n  }\n}}}"
+ },
+ {
+  "id": "cuad-49",
+  "lang": "cpp",
+  "answer": "CWE-401",
+  "source": "Cuaderno · Ej 49",
+  "code": "void decodeFile(char* fName)\n{\n  int return;\n    char buf[BUF_SZ];\n    FILE* f = fopen(fName, \"r\");\n    if (!f) {\n      printf(\"cannot open %s\\n\", fName);\n      throw Open_error(errno);\n    } else {\n    while (fgets(buf, BUF_SZ, f)) {\n      if (checkChecksum(buf) == -1) {\n        throw Decode_failure();\n      } else {\n        decodeBlock(buf);\n      }\n    }\n  }\n  fclose(f);\n}"
+ },
+ {
+  "id": "cuad-50",
+  "lang": "cpp",
+  "answer": "CWE-330",
+  "source": "Cuaderno · Ej 50",
+  "code": "void generateCouponCode(char* couponCode, char*  couponBase){\nint num;\ntime_t t1;\n(void) time(&t1);\nsrand48((long) t1); /* use time to set seed */\nsnprintf(couponCode, MAX_COUPON, \"%s%u\", couponBase, lrand48());\n}"
+ },
+ {
+  "id": "cuad-51",
+  "lang": "java",
+  "answer": "CWE-798",
+  "source": "Cuaderno · Ej 51",
+  "code": "public class DbUtil {\nprivate final static String URL = \"jdbc:mysql://ixne.com/rxsql\";\nprivate final static String USR = \"chan\";\nprivate final static String PASSWD = \"OuigoTO\";\npublic static Connection getConnection() throws SQLException {\nreturn DriverManager.getConnection(URL, USR, PASSWD);\n    }\n}"
  }
 ];
