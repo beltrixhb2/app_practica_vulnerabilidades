@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Entrenador para practicar la identificación de vulnerabilidades en código C/C++ y Java. Funciona sin conexión.">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ctext%20y='.9em'%20font-size='88'%3E%F0%9F%90%9E%3C/text%3E%3C/svg%3E">
+<title>Entrenador de Vulnerabilidades de Código</title>
+<style>
+:root{--bg:#0f1420;--panel:#171e2e;--panel2:#1e2740;--txt:#e6ebf5;--mut:#93a0bd;--acc:#4f8cff;--ok:#2ecc71;--bad:#ff5d6c;--brd:#2b3654}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--txt);line-height:1.5}
+header{background:var(--panel);border-bottom:1px solid var(--brd);padding:12px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;position:sticky;top:0;z-index:10}
+header h1{font-size:17px;margin:0;flex:1;min-width:220px;font-weight:700}
+header h1 span{color:var(--mut);font-weight:400;font-size:14px}
+.stats{display:flex;gap:10px;font-size:13px;color:var(--mut);flex-wrap:wrap;align-items:center}
+.stats b{color:var(--txt)}
+.pill{padding:2px 9px;border-radius:20px;font-size:12px;font-weight:600}
+.pill.ok{background:rgba(46,204,113,.15);color:var(--ok)}
+.pill.bad{background:rgba(255,93,108,.15);color:var(--bad)}
+.pill.new{background:rgba(79,140,255,.15);color:var(--acc)}
+main{max-width:1000px;margin:0 auto;padding:18px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+select,button,input{font:inherit}
+select{background:var(--panel2);color:var(--txt);border:1px solid var(--brd);border-radius:8px;padding:8px 10px}
+button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;font-weight:600}
+button.sec{background:var(--panel2);color:var(--txt);border:1px solid var(--brd)}
+button:hover{filter:brightness(1.1)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.card{background:var(--panel);border:1px solid var(--brd);border-radius:14px;padding:16px;margin-bottom:16px}
+.meta{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.lang{font-size:12px;font-weight:700;padding:3px 9px;border-radius:6px;background:var(--panel2);border:1px solid var(--brd)}
+.lang.cpp{color:#7abaff}.lang.java{color:#ffb86b}
+.exid{font-size:12px;color:var(--mut)}
+pre{background:#0b0f18;border:1px solid var(--brd);border-radius:10px;padding:14px;overflow:auto;margin:0;font-family:"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;font-size:13px;line-height:1.55;tab-size:4}
+.q{margin:6px 0 10px;font-weight:600}
+.search-wrap{position:relative}
+input#search{width:100%;background:var(--panel2);color:var(--txt);border:1px solid var(--brd);border-radius:8px;padding:11px 12px;font-size:15px}
+#options{list-style:none;margin:8px 0 0;padding:0;max-height:260px;overflow:auto;border:1px solid var(--brd);border-radius:8px;display:none;background:var(--panel)}
+#options.show{display:block}
+#options li{padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--brd);font-size:14px}
+#options li:last-child{border-bottom:0}
+#options li:hover{background:var(--panel2)}
+#options .cwe{color:var(--mut);font-size:12px;margin-right:8px;font-variant-numeric:tabular-nums}
+.chosen{margin:12px 0;padding:10px 12px;border-radius:8px;background:var(--panel2);border:1px dashed var(--brd);font-size:14px;min-height:20px}
+.chosen b{color:var(--acc)}
+.fb{margin-top:12px;padding:12px 14px;border-radius:10px;font-weight:600;display:none}
+.fb.show{display:block}
+.fb.good{background:rgba(46,204,113,.12);color:var(--ok);border:1px solid var(--ok)}
+.fb.wrong{background:rgba(255,93,108,.12);color:var(--bad);border:1px solid var(--bad)}
+.actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.progress{height:8px;background:var(--panel2);border-radius:6px;overflow:hidden;margin:4px 0 16px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2ecc71,#4f8cff);transition:width .3s}
+.hint{color:var(--mut);font-size:13px}
+footer{color:var(--mut);font-size:12px;text-align:center;padding:24px 16px}
+kbd{background:var(--panel2);border:1px solid var(--brd);border-radius:4px;padding:1px 6px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>🐞 Entrenador de Vulnerabilidades <span>· identifica el fallo en el código</span></h1>
+<div class="stats" id="stats"></div>
+</header>
+<main>
+<div class="bar">
+<label class="hint" for="mode">Modo:</label>
+<select id="mode">
+<option value="nuevas">Nuevas y falladas (recomendado)</option>
+<option value="falladas">Solo falladas</option>
+<option value="noacertadas">No acertadas aún</option>
+<option value="todas">Todas (aleatorio)</option>
+</select>
+<select id="langf" aria-label="Idioma">
+<option value="all">C/C++ y Java</option>
+<option value="cpp">Solo C/C++</option>
+<option value="java">Solo Java</option>
+</select>
+<button class="sec" id="reset">Reiniciar progreso</button>
+</div>
+<div class="progress"><i id="pbar"></i></div>
+
+<div class="card">
+<div class="meta">
+<span class="lang" id="lang">C++</span>
+<span class="exid" id="exid"></span>
+</div>
+<pre id="code">Cargando ejercicios…</pre>
+</div>
+
+<div class="card">
+<div class="q">¿Qué vulnerabilidad contiene este código?</div>
+<div class="search-wrap">
+<input id="search" type="text" placeholder="Busca por nombre o CWE (ej.: buffer, SQL, CWE-89, format string)…" autocomplete="off" spellcheck="false">
+<ul id="options"></ul>
+</div>
+<div class="chosen" id="chosen">Selecciona una vulnerabilidad del catálogo.</div>
+<div class="fb" id="fb"></div>
+<div class="actions">
+<button id="check" disabled>Comprobar</button>
+<button class="sec" id="skip">Saltar</button>
+<button class="sec" id="next" style="display:none">Siguiente ejercicio →</button>
+</div>
+<p class="hint" style="margin-top:12px">No se muestra la solución: si fallas, razónalo de nuevo o consúltalo en tu material. Los aciertos no se repiten salvo en el modo «Todas». El progreso se guarda en este navegador. <kbd>Enter</kbd> para comprobar o pasar.</p>
+</div>
+</main>
+<footer>Herramienta de práctica · funciona sin conexión · el progreso se guarda solo en tu navegador.</footer>
+
+<script src="data.js"></script>
+<script>
+(function(){
+"use strict";
+var VULNS=(window.VULNS||[]);
+var EX=(window.EXERCISES||[]).filter(function(e){return e&&e.code&&e.answer;});
+var byId={};VULNS.forEach(function(v){byId[v.id]=v;});
+var norm=function(s){return (s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();};
+var KEY="vt_progress_v1";
+var progress={};try{progress=JSON.parse(localStorage.getItem(KEY)||"{}");}catch(e){progress={};}
+var save=function(){try{localStorage.setItem(KEY,JSON.stringify(progress));}catch(e){}};
+var st=function(id){return progress[id]||{status:"nueva",correct:0,wrong:0};};
+var mode=localStorage.getItem("vt_mode")||"nuevas";
+var langf=localStorage.getItem("vt_langf")||"all";
+var current=null,selected=null,solved=false;
+var el=function(id){return document.getElementById(id);};
+el("mode").value=mode;el("langf").value=langf;
+
+function pool(){return langf==="all"?EX:EX.filter(function(e){return e.lang===langf;});}
+
+function pickNext(){
+var base=pool(),p;
+if(mode==="falladas")p=base.filter(function(e){return st(e.id).status==="fallada";});
+else if(mode==="noacertadas")p=base.filter(function(e){return st(e.id).status!=="acertada";});
+else if(mode==="todas")p=base.slice();
+else{
+var nu=base.filter(function(e){return st(e.id).status==="nueva";});
+var fa=base.filter(function(e){return st(e.id).status==="fallada";});
+p=nu.length?nu:(fa.length?fa:base.filter(function(e){return st(e.id).status!=="acertada";}));
+}
+if(!p||!p.length){current=null;renderEmpty();return;}
+var cand=p.filter(function(e){return !current||e.id!==current.id;});if(!cand.length)cand=p;
+current=cand[Math.floor(Math.random()*cand.length)];
+selected=null;solved=false;
+el("search").value="";el("options").className="";el("chosen").textContent="Selecciona una vulnerabilidad del catálogo.";
+el("fb").className="fb";el("check").disabled=true;el("next").style.display="none";el("skip").style.display="";
+render();
+}
+
+function renderEmpty(){
+el("code").textContent="¡No quedan ejercicios pendientes en este modo o filtro!\n\nCambia el modo a «Todas» para repasar, o pulsa «Reiniciar progreso».";
+el("lang").style.display="none";el("exid").textContent="";
+el("check").disabled=true;el("skip").style.display="none";el("next").style.display="none";
+updateStats();
+}
+
+function render(){
+el("lang").style.display="";
+el("lang").textContent=current.lang==="cpp"?"C/C++":"Java";
+el("lang").className="lang "+current.lang;
+var s=st(current.id);
+var estado=s.status==="acertada"?"acertada":(s.status==="fallada"?"fallada":"nueva");
+el("exid").textContent="Ejercicio "+current.id+" · intentos: "+(s.correct+s.wrong)+" · "+estado;
+el("code").textContent=current.code;
+updateStats();
+}
+
+function updateStats(){
+var base=pool(),tot=base.length,ok=0,bad=0,nu=0;
+base.forEach(function(e){var x=st(e.id).status;if(x==="acertada")ok++;else if(x==="fallada")bad++;else nu++;});
+el("stats").innerHTML="<span>Total: <b>"+tot+"</b></span>"+
+"<span class='pill ok'>✔ "+ok+"</span>"+
+"<span class='pill bad'>✗ "+bad+"</span>"+
+"<span class='pill new'>• "+nu+"</span>";
+el("pbar").style.width=(tot?Math.round(ok/tot*100):0)+"%";
+}
+
+function renderOptions(q){
+var nq=norm(q),ul=el("options");
+var list=VULNS.filter(function(v){
+var hay=norm(v.name+" "+v.cwe+" "+(v.aliases||[]).join(" "));
+return nq.split(/\s+/).every(function(t){return hay.indexOf(t)>=0;});
+}).slice(0,40);
+ul.innerHTML=list.length?list.map(function(v){
+return "<li data-id='"+v.id+"'><span class='cwe'>"+v.cwe+"</span>"+v.name+"</li>";
+}).join(""):"<li style='color:var(--mut)'>Sin coincidencias</li>";
+ul.className=q?"show":"";
+Array.prototype.forEach.call(ul.querySelectorAll("li[data-id]"),function(li){
+li.onclick=function(){choose(li.getAttribute("data-id"));};
+});
+}
+
+function choose(id){
+selected=id;var v=byId[id];
+el("search").value=v.name;el("options").className="";
+el("chosen").innerHTML="Tu respuesta: <b>"+v.name+"</b> ("+v.cwe+")";
+if(!solved)el("check").disabled=false;
+}
+
+function check(){
+if(!selected||!current)return;
+var ok=current.answer===selected||(current.accepts||[]).indexOf(selected)>=0;
+var p=st(current.id),fb=el("fb");
+if(ok){
+p.correct++;p.status="acertada";progress[current.id]=p;save();solved=true;
+fb.className="fb good show";fb.textContent="✔ ¡Correcto! Bien identificada.";
+el("check").disabled=true;el("skip").style.display="none";el("next").style.display="";
+render();
+}else{
+p.wrong++;if(p.status!=="acertada")p.status="fallada";progress[current.id]=p;save();
+fb.className="fb wrong show";fb.textContent="✗ Incorrecto. Inténtalo de nuevo o consulta tu material (no se muestra la solución). También puedes Saltar.";
+el("check").disabled=true;
+updateStats();render();
+}
+}
+
+el("search").addEventListener("input",function(e){selected=null;el("check").disabled=true;renderOptions(e.target.value);});
+el("search").addEventListener("focus",function(e){if(e.target.value)renderOptions(e.target.value);});
+document.addEventListener("click",function(e){if(!e.target.closest(".search-wrap"))el("options").className="";});
+el("check").onclick=check;
+el("skip").onclick=function(){if(!current)return;var p=st(current.id);if(p.status!=="acertada")p.status="fallada";progress[current.id]=p;save();pickNext();};
+el("next").onclick=pickNext;
+el("mode").onchange=function(e){mode=e.target.value;localStorage.setItem("vt_mode",mode);pickNext();};
+el("langf").onchange=function(e){langf=e.target.value;localStorage.setItem("vt_langf",langf);pickNext();};
+el("reset").onclick=function(){if(confirm("¿Borrar todo tu progreso (aciertos y fallos)?")){progress={};save();pickNext();}};
+document.addEventListener("keydown",function(e){
+if(e.key!=="Enter")return;
+if(!el("check").disabled)check();
+else if(el("next").style.display!=="none")pickNext();
+});
+
+if(!EX.length)el("code").textContent="No se han podido cargar los ejercicios (falta data.js).";
+else pickNext();
+})();
+</script>
+</body>
+</html>
